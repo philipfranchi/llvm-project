@@ -639,7 +639,7 @@
 ; RUN: not llvm-rc -no-preprocess /FO %t -- %p/Inputs/tag-dialog-large-coord.rc 2>&1 | FileCheck %s --check-prefix COORD1
 
 ; COORD1: llvm-rc: Error in DIALOGEX statement (ID 1):
-; COORD1-NEXT: Dialog x-coordinate (50000) does not fit in 16-bit signed integer type.
+; COORD1-NEXT: Dialog x-coordinate (65536) does not fit in 16-bit signed integer type.
 
 
 ; RUN: not llvm-rc -no-preprocess /FO %t -- %p/Inputs/tag-dialog-large-coord-neg.rc 2>&1 | FileCheck %s --check-prefix COORD2
@@ -664,7 +664,7 @@
 
 ; CTL-COORD1: llvm-rc: Error in DIALOGEX statement (ID 1):
 ; CTL-COORD1-NEXT: Error in LTEXT control (ID 1):
-; CTL-COORD1-NEXT: Dialog control x-coordinate (44444) does not fit in 16-bit signed integer type.
+; CTL-COORD1-NEXT: Dialog control x-coordinate (65536) does not fit in 16-bit signed integer type.
 
 
 ; RUN: not llvm-rc -no-preprocess /FO %t -- %p/Inputs/tag-dialog-ctl-large-coord-neg.rc 2>&1 | FileCheck %s --check-prefix CTL-COORD2

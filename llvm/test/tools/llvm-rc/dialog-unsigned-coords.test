@@ -1,0 +1,22 @@
+; RUN: split-file %s %t
+; RUN: llvm-rc -no-preprocess /FO %t/out.res -- %t/test.rc
+; RUN: llvm-readobj %t/out.res | FileCheck %s
+
+; Visual Studio's resource editor writes negative dialog coordinates as unsigned
+; 16-bit two's complement values (e.g. 65535 for -1, 65506 for -30).
+
+; CHECK:      Resource type (int): DIALOG (ID 5)
+; CHECK-NEXT: Resource name (int): 1
+; CHECK:      Data size: 64
+; CHECK-NEXT: Data: (
+; CHECK-NEXT:   0000: 0100FFFF 00000000 00000000 00008880  |................|
+; CHECK-NEXT:   0010: 0100FFFF E2FF6400 32000000 00000000  |......d.2.......|
+; CHECK-NEXT:   0020: 00000000 00000000 00000250 FFFFE2FF  |...........P....|
+; CHECK-NEXT:   0030: 0A000A00 01000000 FFFF8200 00000000  |................|
+; CHECK-NEXT: )
+
+;--- test.rc
+1 DIALOGEX 65535, 65506, 100, 50
+BEGIN
+  LTEXT "", 1, 65535, 65506, 10, 10
+END

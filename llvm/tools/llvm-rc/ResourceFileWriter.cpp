@@ -63,21 +63,25 @@ static Error checkNumberFits(uint32_t Number, const Twine &FieldName) {
   return checkNumberFits(Number, sizeof(FitType) * 8, FieldName);
 }
 
-// A similar function for signed integers.
+// A similar function for signed integers. When CanBeNegative is true, also
+// accept unsigned values in the 16-bit two's complement range (e.g. 65535 for
+// -1), matching rc.exe and Visual Studio's resource editor.
 template <typename FitType>
 static Error checkSignedNumberFits(uint32_t Number, const Twine &FieldName,
                                    bool CanBeNegative) {
+  using UnsignedFitType = std::make_unsigned_t<FitType>;
   int32_t SignedNum = Number;
-  if (SignedNum < std::numeric_limits<FitType>::min() ||
-      SignedNum > std::numeric_limits<FitType>::max())
+  if (!CanBeNegative && SignedNum < 0)
+    return createError(FieldName + " (" + Twine(SignedNum) +
+                       ") cannot be negative.");
+
+  int32_t MaxVal = CanBeNegative ? std::numeric_limits<UnsignedFitType>::max()
+                                 : std::numeric_limits<FitType>::max();
+  if (SignedNum < std::numeric_limits<FitType>::min() || SignedNum > MaxVal)
     return createError(FieldName + " (" + Twine(SignedNum) +
                            ") does not fit in " + Twine(sizeof(FitType) * 8) +
                            "-bit signed integer type.",
                        std::errc::value_too_large);
-
-  if (!CanBeNegative && SignedNum < 0)
-    return createError(FieldName + " (" + Twine(SignedNum) +
-                       ") cannot be negative.");
 
   return Error::success();
 }
