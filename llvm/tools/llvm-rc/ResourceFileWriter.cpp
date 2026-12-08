@@ -1502,9 +1502,13 @@ Error ResourceFileWriter::writeVersionInfoValue(const VersionInfoValue &Val) {
       continue;
     }
 
-    bool WriteTerminator =
-        Id == Val.Values.size() - 1 || Val.HasPrecedingComma[Id + 1];
-    RETURN_IF_ERROR(writeCString(Item.getString(), WriteTerminator));
+    RETURN_IF_ERROR(writeCString(Item.getString(), /*WriteTerminator=*/false));
+    bool IsLast = Id == Val.Values.size() - 1;
+    bool IsEndOfString = IsLast || Val.HasPrecedingComma[Id + 1];
+    // rc.exe writes wValueLength = 0 (no NUL terminator) for an empty VALUE
+    // string such as "" or "\0".
+    if (IsEndOfString && (!IsLast || tell() > DataLoc))
+      writeInt<uint16_t>(0);
   }
 
   auto CurLoc = tell();
