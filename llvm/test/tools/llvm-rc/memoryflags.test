@@ -321,3 +321,31 @@
 ; CHECK-NEXT: Resource name (int): 35
 ; CHECK-NEXT: Data version: 0
 ; CHECK-NEXT: Memory flags: 0x1030
+; CHECK:      Resource type (int): CURSOR (ID 1)
+; CHECK-NEXT: Resource name (int): 46
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x1070
+; CHECK:      Resource type (int): GROUP_CURSOR (ID 12)
+; CHECK-NEXT: Resource name (int): 36
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x1070
+; CHECK:      Resource type (int): ICON (ID 3)
+; CHECK-NEXT: Resource name (int): 47
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x1070
+; CHECK:      Resource type (int): ICON (ID 3)
+; CHECK-NEXT: Resource name (int): 48
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x1070
+; CHECK:      Resource type (int): ICON (ID 3)
+; CHECK-NEXT: Resource name (int): 49
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x1070
+; CHECK:      Resource type (int): ICON (ID 3)
+; CHECK-NEXT: Resource name (int): 50
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x1070
+; CHECK:      Resource type (int): GROUP_ICON (ID 14)
+; CHECK-NEXT: Resource name (int): 37
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x1070

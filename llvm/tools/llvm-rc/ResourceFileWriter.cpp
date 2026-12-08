@@ -981,7 +981,8 @@ Error ResourceFileWriter::visitIconOrCursorResource(const RCResource *Base) {
   HeaderRes.setName(ResName);
   if (Base->MemoryFlags & MfPreload) {
     HeaderRes.MemoryFlags |= MfPreload;
-    HeaderRes.MemoryFlags &= ~MfPure;
+    if (!(Base->MemoryFlags & MfPure))
+      HeaderRes.MemoryFlags &= ~MfPure;
   }
   RETURN_IF_ERROR(visitIconOrCursorGroup(&HeaderRes));
 
