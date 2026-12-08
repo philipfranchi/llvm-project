@@ -592,7 +592,7 @@ Expected<Control> RCParser::parseControl() {
   IntOrString Caption{StringRef()};
   if (CtlInfo->getValue().HasTitle) {
     ASSIGN_OR_RETURN(CaptionResult, readIntOrString());
-    RETURN_IF_ERROR(consumeType(Kind::Comma));
+    consumeOptionalType(Kind::Comma);
     Caption = *CaptionResult;
   }
 
@@ -711,25 +711,51 @@ Expected<MenuDefinitionList> RCParser::parseMenuItemsList() {
     uint32_t MenuResult = -1;
 
     if (IsMenuItem) {
-      RETURN_IF_ERROR(consumeType(Kind::Comma));
+      consumeOptionalType(Kind::Comma);
       ASSIGN_OR_RETURN(IntResult, readInt());
       MenuResult = *IntResult;
     }
 
-    ASSIGN_OR_RETURN(FlagsResult, parseFlags(MenuDefinition::OptionsStr,
-                                             MenuDefinition::OptionsFlags));
+    // Menu flags may be separated by optional commas, and a trailing comma
+    // before the next MENUITEM/POPUP/END is also accepted by rc.exe.
+    uint32_t FlagsResult = 0;
+    while (true) {
+      bool HadComma = consumeOptionalType(Kind::Comma);
+      if (!isNextTokenKind(Kind::Identifier))
+        break;
+      StringRef Ident = look().value();
+      if (Ident.equals_insensitive("MENUITEM") ||
+          Ident.equals_insensitive("POPUP"))
+        break;
+      consume();
+      bool FoundFlag = false;
+      for (size_t FlagId = 0; FlagId < MenuDefinition::NumFlags; ++FlagId) {
+        if (!Ident.equals_insensitive(MenuDefinition::OptionsStr[FlagId]))
+          continue;
+        FlagsResult |= MenuDefinition::OptionsFlags[FlagId];
+        FoundFlag = true;
+        break;
+      }
+      if (!FoundFlag) {
+        if (HadComma)
+          return getExpectedError(
+              join(ArrayRef<StringRef>(MenuDefinition::OptionsStr), "/"), true);
+        --CurLoc;
+        break;
+      }
+    }
 
     if (IsPopup) {
       // If POPUP, read submenu items recursively.
       ASSIGN_OR_RETURN(SubMenuResult, parseMenuItemsList());
       List.addDefinition(std::make_unique<PopupItem>(
-          *CaptionResult, *FlagsResult, std::move(*SubMenuResult)));
+          *CaptionResult, FlagsResult, std::move(*SubMenuResult)));
       continue;
     }
 
     assert(IsMenuItem);
     List.addDefinition(
-        std::make_unique<MenuItem>(*CaptionResult, MenuResult, *FlagsResult));
+        std::make_unique<MenuItem>(*CaptionResult, MenuResult, FlagsResult));
   }
 
   return std::move(List);

@@ -1,0 +1,29 @@
+; RUN: split-file %s %t
+; RUN: llvm-rc -no-preprocess /FO %t/out.res -- %t/test.rc
+; RUN: llvm-readobj %t/out.res | FileCheck %s
+
+; rc.exe allows omitting the comma after a dialog control caption, between a
+; MENUITEM caption and ID, and before/between/after MENUITEM/POPUP flags.
+
+; CHECK:      Resource type (int): MENU (ID 4)
+; CHECK-NEXT: Resource name (int): 1
+; CHECK:      Resource type (int): DIALOG (ID 5)
+; CHECK-NEXT: Resource name (int): 2
+
+;--- test.rc
+1 MENU
+BEGIN
+  POPUP "&File" CHECKED
+  BEGIN
+    MENUITEM "&Open" 101
+    MENUITEM "&Save", 102 CHECKED
+    MENUITEM "&Close", 103,
+    MENUITEM "&Exit", 104, GRAYED INACTIVE,
+  END
+END
+
+2 DIALOG 0, 0, 100, 100
+BEGIN
+  CTEXT "Hello" -1, 0, 5, 50, 8
+  ICON "APPICON"-1, 7, 17, 21, 20
+END
