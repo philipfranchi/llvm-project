@@ -141,6 +141,7 @@ private:
   ParseType parseBitmapResource();
   ParseType parseCursorResource();
   ParseType parseDialogResource(bool IsExtended);
+  ParseType parseDlgIncludeResource();
   ParseType parseIconResource();
   ParseType parseHTMLResource();
   ParseType parseMenuResource();

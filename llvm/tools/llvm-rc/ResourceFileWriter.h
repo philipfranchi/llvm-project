@@ -56,6 +56,7 @@ public:
   Error visitAcceleratorsResource(const RCResource *) override;
   Error visitCursorResource(const RCResource *) override;
   Error visitDialogResource(const RCResource *) override;
+  Error visitDlgIncludeResource(const RCResource *) override;
   Error visitHTMLResource(const RCResource *) override;
   Error visitIconResource(const RCResource *) override;
   Error visitMenuResource(const RCResource *) override;
@@ -150,6 +151,9 @@ private:
   // DialogResource
   Error writeSingleDialogControl(const Control &, bool IsExtended);
   Error writeDialogBody(const RCResource *);
+
+  // DlgIncludeResource
+  Error writeDlgIncludeBody(const RCResource *);
 
   // HTMLResource
   Error writeHTMLBody(const RCResource *);

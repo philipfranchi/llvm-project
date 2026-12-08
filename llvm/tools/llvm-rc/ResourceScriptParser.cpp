@@ -70,6 +70,8 @@ RCParser::ParseType RCParser::parseSingleResource() {
     Result = parseDialogResource(false);
   else if (TypeToken->equalsLower("DIALOGEX"))
     Result = parseDialogResource(true);
+  else if (TypeToken->equalsLower("DLGINCLUDE"))
+    Result = parseDlgIncludeResource();
   else if (TypeToken->equalsLower("HTML"))
     Result = parseHTMLResource();
   else if (TypeToken->equalsLower("ICON"))
@@ -651,6 +653,13 @@ RCParser::ParseType RCParser::parseIconResource() {
       parseMemoryFlags(IconResource::getDefaultMemoryFlags());
   ASSIGN_OR_RETURN(Arg, readFilename());
   return std::make_unique<IconResource>(*Arg, MemoryFlags);
+}
+
+RCParser::ParseType RCParser::parseDlgIncludeResource() {
+  uint16_t MemoryFlags =
+      parseMemoryFlags(DlgIncludeResource::getDefaultMemoryFlags());
+  ASSIGN_OR_RETURN(Arg, readFilename());
+  return std::make_unique<DlgIncludeResource>(*Arg, MemoryFlags);
 }
 
 RCParser::ParseType RCParser::parseHTMLResource() {

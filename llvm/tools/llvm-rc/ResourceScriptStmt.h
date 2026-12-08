@@ -208,6 +208,7 @@ enum ResourceKind {
   RkCursorGroup = 12,
   RkIconGroup = 14,
   RkVersionInfo = 16,
+  RkDlgInclude = 17,
   RkHTML = 23,
 
   // These kinds don't have assigned type IDs (they might be the resources
@@ -455,6 +456,27 @@ public:
   ResourceKind getKind() const override { return RkIcon; }
   static bool classof(const RCResource *Res) {
     return Res->getKind() == RkIcon;
+  }
+};
+
+// DLGINCLUDE resource. Stores the header filename associated with a dialog
+// resource as a NUL-terminated 8-bit string (RT_DLGINCLUDE = 17).
+class DlgIncludeResource : public RCResource {
+public:
+  StringRef Filename;
+
+  DlgIncludeResource(StringRef File, uint16_t Flags)
+      : RCResource(Flags), Filename(File) {}
+  raw_ostream &log(raw_ostream &) const override;
+
+  IntOrString getResourceType() const override { return RkDlgInclude; }
+  Twine getResourceTypeName() const override { return "DLGINCLUDE"; }
+  Error visit(Visitor *V) const override {
+    return V->visitDlgIncludeResource(this);
+  }
+  ResourceKind getKind() const override { return RkDlgInclude; }
+  static bool classof(const RCResource *Res) {
+    return Res->getKind() == RkDlgInclude;
   }
 };
 

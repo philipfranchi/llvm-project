@@ -1,0 +1,20 @@
+; RUN: split-file %s %t
+; RUN: llvm-rc -no-preprocess /FO %t/out.res -- %t/test.rc
+; RUN: llvm-readobj %t/out.res | FileCheck %s
+
+; DLGINCLUDE emits RT_DLGINCLUDE (ID 17) containing the NUL-terminated 8-bit
+; header filename string (not the file contents), matching rc.exe.
+
+; CHECK:      Resource type (int): DLGINCLUDE (ID 17)
+; CHECK-NEXT: Resource name (int): 1
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x1030
+; CHECK-NEXT: Language ID: 1033
+; CHECK-NEXT: Version (major): 0
+; CHECK-NEXT: Version (minor): 0
+; CHECK-NEXT: Characteristics: 0
+; CHECK-NEXT: Data size: 10
+; CHECK-NEXT: Data:: (77 64 69 66 66 72 63 2E 68 00)
+
+;--- test.rc
+1 DLGINCLUDE "wdiffrc.h"

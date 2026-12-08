@@ -68,6 +68,10 @@ raw_ostream &IconResource::log(raw_ostream &OS) const {
   return OS << "Icon (" << ResName << "): " << IconLoc << "\n";
 }
 
+raw_ostream &DlgIncludeResource::log(raw_ostream &OS) const {
+  return OS << "DlgInclude (" << ResName << "): " << Filename << "\n";
+}
+
 raw_ostream &HTMLResource::log(raw_ostream &OS) const {
   return OS << "HTML (" << ResName << "): " << HTMLLoc << "\n";
 }

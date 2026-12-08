@@ -449,6 +449,10 @@ Error ResourceFileWriter::visitDialogResource(const RCResource *Res) {
   return writeResource(Res, &ResourceFileWriter::writeDialogBody);
 }
 
+Error ResourceFileWriter::visitDlgIncludeResource(const RCResource *Res) {
+  return writeResource(Res, &ResourceFileWriter::writeDlgIncludeBody);
+}
+
 Error ResourceFileWriter::visitIconResource(const RCResource *Res) {
   return handleError(visitIconOrCursorResource(Res), Res);
 }
@@ -1171,6 +1175,29 @@ Error ResourceFileWriter::writeDialogBody(const RCResource *Base) {
     RETURN_IF_ERROR(
         handleCtlError(writeSingleDialogControl(Ctl, Res->IsExtended), Ctl));
 
+  return Error::success();
+}
+
+// --- DlgIncludeResource helpers. --- //
+
+Error ResourceFileWriter::writeDlgIncludeBody(const RCResource *Base) {
+  StringRef RawFilename = cast<DlgIncludeResource>(Base)->Filename;
+  StringRef Unquoted = RawFilename;
+  bool IsLongString;
+  if (stripQuotes(Unquoted, IsLongString)) {
+    SmallVector<UTF16, 128> Processed;
+    RETURN_IF_ERROR(processString(RawFilename, NullHandlingMethod::CutAtNull,
+                                  IsLongString, Processed, Params.CodePage));
+    for (UTF16 Ch : Processed) {
+      RETURN_IF_ERROR(
+          checkNumberFits<uint8_t>(Ch, "Character in DLGINCLUDE filename"));
+      writeInt<uint8_t>(Ch);
+    }
+  } else {
+    for (char Ch : RawFilename)
+      writeInt<uint8_t>(Ch);
+  }
+  writeInt<uint8_t>(0);
   return Error::success();
 }
 
