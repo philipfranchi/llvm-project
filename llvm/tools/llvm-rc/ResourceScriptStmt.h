@@ -209,6 +209,7 @@ enum ResourceKind {
   RkIconGroup = 14,
   RkVersionInfo = 16,
   RkHTML = 23,
+  RkToolbar = 241,
 
   // These kinds don't have assigned type IDs (they might be the resources
   // of invalid kind, expand to many resource structures in .res files,
@@ -763,6 +764,31 @@ public:
   static bool classof(const RCResource *Res) {
     return Res->getKind() == RkDialog;
   }
+};
+
+// TOOLBAR resource. Defines an MFC/Win32 toolbar (RT_TOOLBAR = 241).
+class ToolbarResource : public OptStatementsRCResource {
+public:
+  uint32_t Width, Height;
+  std::vector<uint32_t> Items;
+
+  ToolbarResource(uint32_t ButtonWidth, uint32_t ButtonHeight,
+                  OptionalStmtList &&OptStmts, std::vector<uint32_t> &&BtnItems,
+                  uint16_t Flags)
+      : OptStatementsRCResource(std::move(OptStmts), Flags), Width(ButtonWidth),
+        Height(ButtonHeight), Items(std::move(BtnItems)) {}
+
+  raw_ostream &log(raw_ostream &) const override;
+  IntOrString getResourceType() const override { return RkToolbar; }
+  Twine getResourceTypeName() const override { return "TOOLBAR"; }
+  Error visit(Visitor *V) const override {
+    return V->visitToolbarResource(this);
+  }
+  ResourceKind getKind() const override { return RkToolbar; }
+  static bool classof(const RCResource *Res) {
+    return Res->getKind() == RkToolbar;
+  }
+  static uint16_t getDefaultMemoryFlags() { return MfPure | MfMoveable; }
 };
 
 // User-defined resource. It is either:

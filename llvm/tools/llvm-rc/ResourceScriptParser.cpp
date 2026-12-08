@@ -80,6 +80,8 @@ RCParser::ParseType RCParser::parseSingleResource() {
     Result = parseMenuExResource();
   else if (TypeToken->equalsLower("RCDATA"))
     Result = parseUserDefinedResource(RkRcData);
+  else if (TypeToken->equalsLower("TOOLBAR"))
+    Result = parseToolbarResource();
   else if (TypeToken->equalsLower("VERSIONINFO"))
     Result = parseVersionInfoResource();
   else
@@ -851,6 +853,31 @@ RCParser::ParseType RCParser::parseStringTableResource() {
   }
 
   return std::move(Table);
+}
+
+RCParser::ParseType RCParser::parseToolbarResource() {
+  uint16_t MemoryFlags =
+      parseMemoryFlags(ToolbarResource::getDefaultMemoryFlags());
+  ASSIGN_OR_RETURN(Size, readIntsWithCommas(2, 2));
+  ASSIGN_OR_RETURN(OptStatements, parseOptionalStatements());
+  RETURN_IF_ERROR(consumeType(Kind::BlockBegin));
+
+  std::vector<uint32_t> Items;
+  while (!consumeOptionalType(Kind::BlockEnd)) {
+    ASSIGN_OR_RETURN(ItemType, readIdentifier());
+    if (ItemType->equals_insensitive("SEPARATOR")) {
+      Items.push_back(0);
+    } else if (ItemType->equals_insensitive("BUTTON")) {
+      ASSIGN_OR_RETURN(ID, readInt());
+      Items.push_back(*ID);
+    } else {
+      return getExpectedError("BUTTON, SEPARATOR, END or '}'", true);
+    }
+  }
+
+  return std::make_unique<ToolbarResource>((*Size)[0], (*Size)[1],
+                                           std::move(*OptStatements),
+                                           std::move(Items), MemoryFlags);
 }
 
 Expected<std::unique_ptr<VersionInfoBlock>>

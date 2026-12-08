@@ -504,6 +504,10 @@ Error ResourceFileWriter::visitStringTableResource(const RCResource *Base) {
   return Error::success();
 }
 
+Error ResourceFileWriter::visitToolbarResource(const RCResource *Res) {
+  return writeResource(Res, &ResourceFileWriter::writeToolbarBody);
+}
+
 Error ResourceFileWriter::visitUserDefinedResource(const RCResource *Res) {
   return writeResource(Res, &ResourceFileWriter::writeUserDefinedBody);
 }
@@ -1356,6 +1360,28 @@ Error ResourceFileWriter::dumpAllStringTables() {
     // Bundle #(k+1) contains keys [16k, 16k + 15].
     Res.setName(Key.first + 1);
     RETURN_IF_ERROR(visitStringTableBundle(&Res));
+  }
+  return Error::success();
+}
+
+// --- ToolbarResource helpers. --- //
+
+Error ResourceFileWriter::writeToolbarBody(const RCResource *Base) {
+  auto *Res = cast<ToolbarResource>(Base);
+  RETURN_IF_ERROR(
+      checkNumberFits<uint16_t>(Res->Width, "TOOLBAR button width"));
+  RETURN_IF_ERROR(
+      checkNumberFits<uint16_t>(Res->Height, "TOOLBAR button height"));
+  RETURN_IF_ERROR(
+      checkNumberFits<uint16_t>(Res->Items.size(), "TOOLBAR item count"));
+
+  writeInt<uint16_t>(1); // wVersion
+  writeInt<uint16_t>(Res->Width);
+  writeInt<uint16_t>(Res->Height);
+  writeInt<uint16_t>(Res->Items.size());
+  for (uint32_t Item : Res->Items) {
+    RETURN_IF_ERROR(checkNumberFits<uint16_t>(Item, "TOOLBAR button ID"));
+    writeInt<uint16_t>(Item);
   }
   return Error::success();
 }

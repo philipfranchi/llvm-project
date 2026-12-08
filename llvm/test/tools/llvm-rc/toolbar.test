@@ -1,0 +1,43 @@
+; RUN: split-file %s %t
+; RUN: llvm-rc -no-preprocess /FO %t/out.res -- %t/test.rc
+; RUN: llvm-readobj %t/out.res | FileCheck %s
+
+; TOOLBAR resources emit RT_TOOLBAR (ID 241) with CToolBarData layout:
+; uint16_t version (1), width, height, itemCount, followed by item IDs
+; (0 for SEPARATOR).
+
+; CHECK:      Resource type (int): ID 241
+; CHECK-NEXT: Resource name (int): 101
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x1030
+; CHECK-NEXT: Language ID: 1033
+; CHECK-NEXT: Version (major): 0
+; CHECK-NEXT: Version (minor): 0
+; CHECK-NEXT: Characteristics: 0
+; CHECK-NEXT: Data size: 16
+; CHECK-NEXT: Data:: (01 00 10 00 0F 00 04 00 0A 00 00 00 14 00 1E 00)
+
+; CHECK:      Resource type (int): ID 241
+; CHECK-NEXT: Resource name (int): 102
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x30
+; CHECK-NEXT: Language ID: 1033
+; CHECK-NEXT: Version (major): 0
+; CHECK-NEXT: Version (minor): 0
+; CHECK-NEXT: Characteristics: 0
+; CHECK-NEXT: Data size: 10
+; CHECK-NEXT: Data:: (01 00 3B 00 32 00 01 00 2A 00)
+
+;--- test.rc
+101 TOOLBAR DISCARDABLE 16, 15
+BEGIN
+  BUTTON 10
+  SEPARATOR
+  BUTTON 20
+  BUTTON 30
+END
+
+102 TOOLBAR 59, 50
+{
+  BUTTON 42
+}

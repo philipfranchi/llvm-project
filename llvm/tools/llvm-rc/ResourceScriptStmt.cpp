@@ -146,6 +146,19 @@ raw_ostream &StringTableResource::log(raw_ostream &OS) const {
   return OS;
 }
 
+raw_ostream &ToolbarResource::log(raw_ostream &OS) const {
+  OS << "Toolbar (" << ResName << "): size: [" << Width << ", " << Height
+     << "]\n";
+  OptStatements->log(OS);
+  for (uint32_t Item : Items) {
+    if (Item == 0)
+      OS << "  Separator\n";
+    else
+      OS << "  Button: " << Item << "\n";
+  }
+  return OS;
+}
+
 const StringMap<Control::CtlInfo> Control::SupportedCtls = {
     {"LTEXT", CtlInfo{0x50020000, ClsStatic, true}},
     {"CTEXT", CtlInfo{0x50020001, ClsStatic, true}},

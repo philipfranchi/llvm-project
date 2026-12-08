@@ -62,6 +62,7 @@ public:
   Error visitMenuExResource(const RCResource *) override;
   Error visitVersionInfoResource(const RCResource *) override;
   Error visitStringTableResource(const RCResource *) override;
+  Error visitToolbarResource(const RCResource *) override;
   Error visitUserDefinedResource(const RCResource *) override;
 
   Error visitCaptionStmt(const CaptionStmt *) override;
@@ -170,6 +171,9 @@ private:
   Error insertStringIntoBundle(StringTableInfo::Bundle &Bundle,
                                uint16_t StringID,
                                const std::vector<StringRef> &String);
+
+  // ToolbarResource
+  Error writeToolbarBody(const RCResource *);
 
   // User defined resource
   Error writeUserDefinedBody(const RCResource *);
