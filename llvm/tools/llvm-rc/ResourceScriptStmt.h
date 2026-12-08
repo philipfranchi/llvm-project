@@ -209,6 +209,7 @@ enum ResourceKind {
   RkIconGroup = 14,
   RkVersionInfo = 16,
   RkHTML = 23,
+  RkDlgInit = 240,
 
   // These kinds don't have assigned type IDs (they might be the resources
   // of invalid kind, expand to many resource structures in .res files,

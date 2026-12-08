@@ -1,0 +1,38 @@
+; RUN: split-file %s %t
+; RUN: llvm-rc -no-preprocess /FO %t/out.res -- %t/test.rc
+; RUN: llvm-readobj %t/out.res | FileCheck %s
+
+; DLGINIT is a predefined resource type (RT_DLGINIT = 240), matching rc.exe.
+
+; CHECK:      Resource type (int): ID 240
+; CHECK-NEXT: Resource name (int): 101
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x30
+; CHECK-NEXT: Language ID: 1033
+; CHECK-NEXT: Version (major): 0
+; CHECK-NEXT: Version (minor): 0
+; CHECK-NEXT: Characteristics: 0
+; CHECK-NEXT: Data size: 6
+; CHECK-NEXT: Data:: (01 00 02 00 03 00)
+
+; CHECK:      Resource type (int): ID 240
+; CHECK-NEXT: Resource name (int): 102
+; CHECK-NEXT: Data version: 0
+; CHECK-NEXT: Memory flags: 0x30
+; CHECK-NEXT: Language ID: 1033
+; CHECK-NEXT: Version (major): 0
+; CHECK-NEXT: Version (minor): 0
+; CHECK-NEXT: Characteristics: 0
+; CHECK-NEXT: Data size: 4
+; CHECK-NEXT: Data:: (34 12 00 00)
+
+;--- test.rc
+101 DLGINIT
+BEGIN
+  1, 2, 3
+END
+
+102 dlginit
+{
+  0x1234, 0
+}
